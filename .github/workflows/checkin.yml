@@ -1,9 +1,9 @@
 name: NewAPI 自动签到
 
 on:
-  # 定时执行：每天 UTC 0:10 (北京时间 8:10)
+  # 定时执行：每天 UTC 16:05 (北京时间 00:05)，随机延迟 0-10 分钟实现 0005-0015 随机签到
   schedule:
-    - cron: '10 0 * * *'
+    - cron: '5 16 * * *'
   # 手动触发
   workflow_dispatch:
 
@@ -30,6 +30,12 @@ jobs:
         run: |
           google-chrome --version
           which xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb)
+
+      - name: 随机延迟（0005-0015 之间随机签到）
+        run: |
+          DELAY=$((RANDOM % 600))
+          echo "随机延迟 ${DELAY}s ($(echo "scale=0; $DELAY/60" | bc) 分钟) 后执行签到"
+          sleep $DELAY
 
       - name: 执行签到（xvfb 虚拟显示，含 Turnstile 解验证）
         env:
